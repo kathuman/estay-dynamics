@@ -1,4 +1,4 @@
-# Global Disruption Atlas — v5.1.1
+# Global Disruption Atlas — v6.0.0
 
 **A disruption decision lab: real chokepoint data in, an optimised and costed response out.**
 By Daniel Alberto Sepulveda Estay, PhD ([about the Atlas](about.html)) · part of [Estay Dynamics](../index.html) · companion to
@@ -54,13 +54,21 @@ Live: <https://kathuman.github.io/estay-dynamics/atlas/>
 13. **Tutorial.** Beginner, Medium, Advanced and Pro levels, each step self-checking.
 14. **Checked against history.** `engine/validation.js` recomputes 12 checks of the model against the
    PortWatch record and cited figures on every data refresh (shown in the app).
+15. **Blind backtests (v6.0).** `engine/backtest.js` predicts four past disruptions — Red Sea 2023,
+    Ever Given 2021, Panama drought 2023, US port strike 2024 — from the first day's headline and the
+    traffic before the start only, then scores traffic lost (±15 points), a cited delay (±20%) and the
+    recovery date (±14 days) against PortWatch, blind and with the real duration. Results, charts and
+    misses are on `validation.html`, recomputed on every data refresh.
+16. **Languages (v5.2).** English, Spanish (Latin America) and Danish (`i18n.js`, dictionary in
+    `i18n/strings.js`: exact strings plus regex patterns for engine messages), with local number
+    and money formats; `?lang=es|da` or the picker. A "?" next to each headline result explains it.
 
 ## Run and test
 
 Static site — open `index.html` via any local server (e.g. `python -m http.server`) or GitHub Pages.
 
 ```
-node --test atlas/tests/*.test.js        # unit tests (65): engine, suppliers, describe, brief, dynamics, product families, optimiser, likelihood, worst cases, API/CLI, shipment import, sea graph + land check, CSV, alerts, validation
+node --test atlas/tests/*.test.js        # unit tests (73): engine, backtests, translations, suppliers, describe, brief, dynamics, product families, optimiser, likelihood, worst cases, API/CLI, shipment import, sea graph + land check, CSV, alerts, validation
 node atlas/tests/smoke.mjs               # browser smoke test (needs puppeteer; run by CI)
 node atlas/scripts/fetch-signals.mjs     # refresh the live-data snapshot by hand
 ```
@@ -73,6 +81,11 @@ their effect sizes are calibrated assumptions shown on each event card. See the 
 
 ## Versions
 
+- **6.0.0** (Dec 2026) — blind backtests of four past disruptions with published errors
+  (7 of 12 blind predictions within tolerance at release) and a validation page.
+- **5.2.0** (Dec 2026) — Spanish (Latin America) and Danish; "?" explanations of the headline
+  numbers; phone layout fix; smoke test about five times faster (`?smoke=1`), now also checks es/da.
+- **5.1.1** (Oct 2026) — About page with the author; contact links go to Estay Dynamics.
 - **5.1.0** (Oct 2026) — tier-2/3 suppliers and hidden dependencies (Hualien 2024, Thailand 2011,
   Taiwan fab outage), describe a disruption in words, daily brief; 12 history checks.
 - **5.0.0** (Oct 2026) — platform: networks from shipment history, workspaces, steering-committee

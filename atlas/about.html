@@ -56,13 +56,13 @@
 
     <div>
       <h2 style="font-size:1.3rem; margin-bottom:16px;">How it is built</h2>
-      <p>The Atlas runs entirely in your browser: networks you load never leave your computer. Its models are tested on every change, and twelve checks compare its results against what actually happened in past disruptions, recomputed from the live data.</p>
+      <p>The Atlas runs entirely in your browser: networks you load never leave your computer. Its models are tested on every change, and twelve checks compare its results against what actually happened in past disruptions, recomputed from the live data, and <a href="validation.html">blind backtests</a> score what it would have predicted on the first day of four of them.</p>
       <p>It was built as the companion tool to the research <em>Engineering Flexibility in Supply Chain Design</em>, which asks how much flexibility a supply network should hold and what it is worth. A four-level tutorial inside the Atlas walks through it from a first replay to a quantified decision.</p>
 
       <h2 style="font-size:1.3rem; margin:32px 0 16px;">Author</h2>
       <p>The Global Disruption Atlas was designed and built by <b>Daniel Alberto Sepulveda Estay, PhD</b>, founder of Estay Dynamics. He works on system dynamics and network optimisation for supply chain resilience. He holds a PhD from the Technical University of Denmark and an MSc from the Massachusetts Institute of Technology, and is a council member of the System Dynamics Society.</p>
       <p><a href="../about.html">More about Daniel →</a></p>
-      <p style="margin-top:16px; font-size:0.85rem; opacity:0.8;"><b>To cite:</b> Sepulveda Estay, D. A. (2026). <em>Global Disruption Atlas</em> (version 5.1.1) [Software]. Estay Dynamics. https://kathuman.github.io/estay-dynamics/atlas/</p>
+      <p style="margin-top:16px; font-size:0.85rem; opacity:0.8;"><b>To cite:</b> Sepulveda Estay, D. A. (2026). <em>Global Disruption Atlas</em> (version 6.0.0) [Software]. Estay Dynamics. https://kathuman.github.io/estay-dynamics/atlas/</p>
     </div>
   </div>
 </section>
@@ -87,5 +87,8 @@
 </footer>
 
 <script src="../script.js"></script>
+<script src="i18n/strings.js"></script>
+<script src="i18n.js"></script>
+<script>AtlasI18n.applyHead(); AtlasI18n.apply(document.body);</script>
 </body>
 </html>

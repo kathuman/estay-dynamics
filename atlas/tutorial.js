@@ -12,6 +12,8 @@
 (function (root) {
   "use strict";
 
+  var I18 = root.AtlasI18n || { T: function (s, v) { return v ? s.replace(/\{(\w+)\}/g, function (m, k) { return v[k] != null ? v[k] : m; }) : s; }, localize: function (o) { return o; } };
+  var T = I18.T;
   var since = function (app, base, k) { return app.flag(k) - (base.flags[k] || 0); };
   var has = function (app, id) { return app.events().indexOf(id) >= 0; };
   var res = function (app) { return app.result() || {}; };
@@ -21,7 +23,7 @@
     {
       id: "beginner", name: "Beginner", tagline: "Read the map", minutes: 8,
       learn: ["Move around the globe and the 2D map", "See today's real chokepoint traffic", "Replay a real disruption and watch ships reroute",
-              "Read your daily brief", "Read the four headline numbers", "Open details on any port, chokepoint or event"],
+              "Read your daily brief", "Read the four headline numbers and what each one means", "Open details on any port, chokepoint or event"],
       setup: function (app) { app.resetAll(); app.setProjection("3d"); },
       steps: [
         { id: "welcome", title: "Welcome to the Atlas",
@@ -76,6 +78,12 @@
           task: "Open Details on any event.",
           check: function (app, b) { return since(app, b, "info-event") > 0; },
           doit: { label: "Do it for me", run: function (app) { app.showInfo({ kind: "event", id: "redsea-2023" }); } } },
+        { id: "why", title: "What does this number mean?", target: "#kpis",
+          body: "<p>Every headline number has a small <b>?</b> next to it. It explains, in plain words and with this scenario's own figures, what the number counts, what it leaves out and how to use it.</p>" +
+                "<p>The same <b>?</b> sits beside the Monte Carlo, value-of-flexibility and optimiser results further down the page.</p>",
+          task: "Click the ? next to any headline number.",
+          check: function (app, b) { return since(app, b, "why") > 0; },
+          doit: { label: "Do it for me", run: function () { var q = document.querySelector("#kpi-cost .why"); if (q) q.click(); } } },
         { id: "done", title: "Beginner level complete",
           body: "<p>You can now read the map, the live data and the headline numbers. Next, <b>Medium</b> shows how to stress the network harder and respond with flexibility levers.</p>" }
       ]
@@ -320,7 +328,7 @@
                 "<li><code>engine/model.js</code> — conditions and the min-cost-flow re-planning.</li>" +
                 "<li><code>engine/dynamics.js</code> — the day-by-day simulation: ramps, rates, reaction lag, diversions, queues, stock, Monte Carlo, portfolio.</li>" +
                 "<li><code>scripts/fetch-signals.mjs</code> — the daily data job (GitHub Actions).</li>" +
-                "<li><code>engine/csvnet.js</code>, <code>engine/validation.js</code> — CSV import and the history checks.</li><li><code>engine/optimise.js</code> — the lever-amount optimiser and the cost–risk frontier.</li><li><code>engine/likelihood.js</code>, <code>engine/worstcase.js</code> — data-informed likelihoods, correlation, climate; worst-case search.</li><li><code>engine/shipments.js</code>, <code>engine/api.js</code>, <code>cli/run.mjs</code> — shipment import, the JSON API and its command-line runner.</li><li><code>engine/describe.js</code>, <code>engine/brief.js</code> — the words-to-scenario parser and the daily brief.</li><li><code>tests/</code> — 65 unit tests and a land-crossing check (<code>node --test atlas/tests/*.test.js</code>) plus a browser smoke test that walks this tutorial in CI.</li></ul>" +
+                "<li><code>engine/csvnet.js</code>, <code>engine/validation.js</code> — CSV import and the history checks.</li><li><code>engine/optimise.js</code> — the lever-amount optimiser and the cost–risk frontier.</li><li><code>engine/likelihood.js</code>, <code>engine/worstcase.js</code> — data-informed likelihoods, correlation, climate; worst-case search.</li><li><code>engine/shipments.js</code>, <code>engine/api.js</code>, <code>cli/run.mjs</code> — shipment import, the JSON API and its command-line runner.</li><li><code>engine/describe.js</code>, <code>engine/brief.js</code> — the words-to-scenario parser and the daily brief.</li><li><code>tests/</code> — 73 unit tests and a land-crossing check (<code>node --test atlas/tests/*.test.js</code>) plus a browser smoke test that walks this tutorial in CI.</li></ul>" +
                 "<p>Events live in <code>data.js</code> with their effect parameters and sources. Adding one is a few lines.</p>" },
         { id: "done", title: "Pro level complete",
           body: "<p>You can now take any network from CSV to a quantified, shareable flexibility decision.</p><p>Want it calibrated to your real lanes, rates and service levels, or connected to your ERP and AIS feeds? <a href=\"../contact.html\">Get in touch</a>.</p>" }
@@ -341,17 +349,17 @@
 
   function build() {
     ui.chooser = mk("div", "tut-modal"); ui.chooser.hidden = true;
-    ui.chooser.setAttribute("role", "dialog"); ui.chooser.setAttribute("aria-modal", "true"); ui.chooser.setAttribute("aria-label", "Choose a tutorial level");
+    ui.chooser.setAttribute("role", "dialog"); ui.chooser.setAttribute("aria-modal", "true"); ui.chooser.setAttribute("aria-label", T("Choose a tutorial level"));
     document.body.appendChild(ui.chooser);
     ui.chooser.addEventListener("click", function (e) { if (e.target === ui.chooser) closeChooser(); });
     ui.panel = mk("section", "tut-panel"); ui.panel.hidden = true;
-    ui.panel.setAttribute("role", "dialog"); ui.panel.setAttribute("aria-label", "Tutorial step");
+    ui.panel.setAttribute("role", "dialog"); ui.panel.setAttribute("aria-label", T("Tutorial step"));
     ui.panel.innerHTML =
-      '<div class="tut-top"><span class="tut-level"></span><span class="tut-count"></span><button class="tut-x" type="button" aria-label="Close the tutorial">×</button></div>' +
+      '<div class="tut-top"><span class="tut-level"></span><span class="tut-count"></span><button class="tut-x" type="button" aria-label="' + T("Close the tutorial") + '">×</button></div>' +
       '<div class="tut-bar"><i></i></div><h3 class="tut-title"></h3><div class="tut-body"></div>' +
       '<div class="tut-task" aria-live="polite"><span class="tut-tick"></span><span class="tut-task-text"></span></div>' +
       '<div class="tut-nav"><button class="tut-btn tut-do" type="button"></button><span class="tut-grow"></span>' +
-      '<button class="tut-btn tut-back" type="button">← Back</button><button class="tut-btn primary tut-next" type="button">Next →</button></div>';
+      '<button class="tut-btn tut-back" type="button">' + T("← Back") + '</button><button class="tut-btn primary tut-next" type="button">' + T("Next →") + '</button></div>';
     document.body.appendChild(ui.panel);
     ui.spot = mk("div", "tut-spot"); ui.spot.hidden = true; document.body.appendChild(ui.spot);
     ui.panel.querySelector(".tut-x").addEventListener("click", close);
@@ -368,23 +376,23 @@
 
   function openChooser(mode) {
     load();
-    var h = '<div class="tut-card"><div class="tut-top"><h2>Atlas tutorial</h2><button class="tut-x" type="button" aria-label="Close">×</button></div>';
+    var h = '<div class="tut-card"><div class="tut-top"><h2>' + T("Atlas tutorial") + '</h2><button class="tut-x" type="button" aria-label="' + T("Close") + '">×</button></div>';
     if (mode && mode.guide) {
       var L = lv(mode.guide);
-      h += '<p class="tut-lead"><b>' + L.name + '</b> — ' + L.tagline + ' · written guide (' + L.steps.length + ' steps)</p><div class="tut-guide">';
-      L.steps.forEach(function (s, i) { h += '<article><h3>' + (i + 1) + '. ' + s.title + '</h3>' + s.body + (s.task ? '<p class="tut-g-task"><b>Try it:</b> ' + s.task + '</p>' : '') + '</article>'; });
-      h += '</div><div class="tut-nav"><button class="tut-btn tut-back-levels" type="button">← All levels</button><span class="tut-grow"></span><button class="tut-btn primary tut-start" data-level="' + L.id + '" type="button">Start interactive →</button></div>';
+      h += '<p class="tut-lead"><b>' + L.name + '</b> — ' + L.tagline + ' · ' + T("written guide ({n} steps)", { n: L.steps.length }) + '</p><div class="tut-guide">';
+      L.steps.forEach(function (s, i) { h += '<article><h3>' + (i + 1) + '. ' + s.title + '</h3>' + s.body + (s.task ? '<p class="tut-g-task"><b>' + T("Try it:") + '</b> ' + s.task + '</p>' : '') + '</article>'; });
+      h += '</div><div class="tut-nav"><button class="tut-btn tut-back-levels" type="button">' + T("← All levels") + '</button><span class="tut-grow"></span><button class="tut-btn primary tut-start" data-level="' + L.id + '" type="button">' + T("Start interactive →") + '</button></div>';
     } else {
-      h += '<p class="tut-lead">Four levels, from reading the map to valuing flexibility on your own network. Each step shows you where to look, explains what\'s going on and gives you something to try; it ticks itself off when you\'ve done it. Progress is saved in this browser.</p><div class="tut-levels">';
+      h += '<p class="tut-lead">' + T("Four levels, from reading the map to valuing flexibility on your own network. Each step shows you where to look, explains what's going on and gives you something to try; it ticks itself off when you've done it. Progress is saved in this browser.") + '</p><div class="tut-levels">';
       LEVELS.forEach(function (L) {
         var n = countDone(L), started = n > 0 || doneSet(L.id).at > 0;
-        h += '<div class="tut-lvl tut-lvl-' + L.id + '"><div class="tut-lvl-head"><b>' + L.name + '</b><span>~' + L.minutes + ' min · ' + L.steps.length + ' steps</span></div>' +
+        h += '<div class="tut-lvl tut-lvl-' + L.id + '"><div class="tut-lvl-head"><b>' + L.name + '</b><span>' + T("~{m} min · {n} steps", { m: L.minutes, n: L.steps.length }) + '</span></div>' +
           '<p class="tut-tag">' + L.tagline + '</p><ul>' + L.learn.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
-          '<div class="tut-lvl-bar" title="' + n + ' of ' + L.steps.length + ' steps done"><i style="width:' + (n / L.steps.length * 100).toFixed(0) + '%"></i></div>' +
-          '<div class="tut-lvl-actions"><button class="tut-btn primary tut-start" data-level="' + L.id + '" type="button">' + (started ? (n === L.steps.length ? 'Do it again' : 'Resume') : 'Start') + '</button>' +
-          '<button class="tut-btn tut-read" data-level="' + L.id + '" type="button">Read as guide</button></div></div>';
+          '<div class="tut-lvl-bar" title="' + T("{a} of {b} steps done", { a: n, b: L.steps.length }) + '"><i style="width:' + (n / L.steps.length * 100).toFixed(0) + '%"></i></div>' +
+          '<div class="tut-lvl-actions"><button class="tut-btn primary tut-start" data-level="' + L.id + '" type="button">' + T(started ? (n === L.steps.length ? 'Do it again' : 'Resume') : 'Start') + '</button>' +
+          '<button class="tut-btn tut-read" data-level="' + L.id + '" type="button">' + T("Read as guide") + '</button></div></div>';
       });
-      h += '</div><p class="tut-note">Starting a level resets the scenario, levers and assumptions so the steps match what you see. An imported network is kept until the Pro level replaces it.</p>';
+      h += '</div><p class="tut-note">' + T("Starting a level resets the scenario, levers and assumptions so the steps match what you see. An imported network is kept until the Pro level replaces it.") + '</p>';
     }
     h += '</div>';
     ui.chooser.innerHTML = h; ui.chooser.hidden = false;
@@ -418,7 +426,7 @@
     var P = ui.panel;
     P.querySelector(".tut-level").textContent = L.name;
     P.querySelector(".tut-level").className = "tut-level tut-lvl-" + L.id;
-    P.querySelector(".tut-count").textContent = "Step " + (i + 1) + " of " + L.steps.length;
+    P.querySelector(".tut-count").textContent = T("Step {a} of {b}", { a: i + 1, b: L.steps.length });
     P.querySelector(".tut-bar i").style.width = ((i + 1) / L.steps.length * 100).toFixed(1) + "%";
     P.querySelector(".tut-title").textContent = s.title;
     P.querySelector(".tut-body").innerHTML = s.body;
@@ -427,7 +435,7 @@
     P.querySelector(".tut-task-text").textContent = s.task || "";
     var doB = P.querySelector(".tut-do"); doB.hidden = !s.doit; doB.textContent = s.doit ? s.doit.label : "";
     P.querySelector(".tut-back").disabled = i === 0;
-    P.querySelector(".tut-next").textContent = i === L.steps.length - 1 ? "Finish ✓" : "Next →";
+    P.querySelector(".tut-next").textContent = i === L.steps.length - 1 ? T("Finish ✓") : T("Next →");
     if (!s.task) markDone(s);
     renderTask();
     var t = s.target && document.querySelector(s.target);
@@ -470,6 +478,7 @@
 
   function init(appApi) {
     app = appApi; load(); build();
+    I18.localize(LEVELS, ["name", "tagline", "title", "body", "task", "label"]);
     return {
       open: openChooser, start: start, close: close, levels: LEVELS,
       state: function () { return run ? { level: run.level.id, step: run.i, id: run.level.steps[run.i].id, done: stepDone(run.level, run.level.steps[run.i]) } : null; },

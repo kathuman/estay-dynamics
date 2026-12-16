@@ -40,8 +40,9 @@ try {
   await page.setViewport({ width: 1440, height: 900 });
   page.on("console", m => { if (m.type() === "error") failures.push("console: " + m.text()); });
   page.on("pageerror", e => failures.push("pageerror: " + e.message));
-  await page.goto(`http://localhost:${port}/atlas/#e=redsea-2023`, { waitUntil: "load", timeout: 60000 });
-  await sleep(4000);
+  await page.goto(`http://localhost:${port}/atlas/?smoke=1#e=redsea-2023`, { waitUntil: "load", timeout: 60000 });
+  await page.waitForFunction(() => window.AtlasApp && window.AtlasApp.result(), { timeout: 60000 });
+  await sleep(800);
 
   const boot = await page.evaluate(() => ({
     version: window.AtlasApp && window.AtlasApp.version,
@@ -73,24 +74,53 @@ try {
   const levels = await page.evaluate(() => window.AtlasTutorial.LEVELS.map(l => ({ id: l.id, steps: l.steps.map(s => ({ id: s.id, task: !!s.task, doit: !!s.doit })) })));
   for (const L of levels) {
     await page.evaluate(id => window.AtlasTutorialInstance.start(id), L.id);
-    await sleep(600);
+    await sleep(300);
     const line = [];
     for (let i = 0; i < L.steps.length; i++) {
       const s = L.steps[i], key = L.id + "/" + s.id;
       await page.evaluate(i => window.AtlasTutorialInstance.go(i), i);
-      await sleep(500);
+      await sleep(200);
       if (!s.task) { line.push("·"); continue; }
       if (manual[key]) await page.evaluate(manual[key]);
       else if (s.doit) await page.evaluate(() => document.querySelector(".tut-panel .tut-do").click());
       let done = false;
-      // portfolio steps simulate 64 lever combinations over the event library (~15 s)
-      const waitSteps = /optimise/.test(s.id) ? 400 : /pf|portfolio|sensitivity/.test(s.id) ? 150 : 30;
-      for (let t = 0; t < waitSteps && !done; t++) { await sleep(400); done = (await page.evaluate(() => window.AtlasTutorialInstance.state())).done; }
+      // ?smoke=1 runs the portfolio / optimiser with fewer samples; they still take a few seconds.
+      const waitSteps = /optimise|pf|portfolio|sensitivity/.test(s.id) ? 600 : 75;
+      for (let t = 0; t < waitSteps && !done; t++) { await sleep(200); done = (await page.evaluate(() => window.AtlasTutorialInstance.state())).done; }
       line.push(done ? "✓" : "✗");
       if (process.env.SMOKE_VERBOSE) console.log(`  ${key} ${done ? "ok" : "NOT DONE"} (${new Date().toISOString().slice(11, 19)})`);
       if (!done) failures.push(`tutorial ${key} did not complete`);
     }
     console.log(L.id.padEnd(9), line.join(" "));
+  }
+
+  // phone layout: nothing wider than the screen (tables scroll inside their own boxes)
+  for (const w of [360, 390]) {
+    const ph = await browser.newPage();
+    await ph.setViewport({ width: w, height: 800, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    ph.on("pageerror", e => failures.push(`pageerror (${w}px): ` + e.message));
+    await ph.goto(`http://localhost:${port}/atlas/?smoke=1#e=redsea-2023`, { waitUntil: "load", timeout: 60000 });
+    await ph.waitForFunction(() => window.AtlasApp && window.AtlasApp.result(), { timeout: 60000 });
+    const sw = await ph.evaluate(() => document.documentElement.scrollWidth);
+    console.log(`phone ${w}px: page width ${sw}`);
+    if (sw > w + 1) failures.push(`page is ${sw}px wide on a ${w}px phone`);
+    await ph.close();
+  }
+
+  // translations: Spanish and Danish pages boot without errors, in their own language and number format
+  for (const [lang, title, money] of [["es", "Atlas Global de Disrupciones", /US\$[\d.,]+ M/], ["da", "Globalt Forstyrrelsesatlas", /[\d,]+ mio\. \$/]]) {
+    const lp = await browser.newPage();
+    await lp.setViewport({ width: 1300, height: 900 });
+    lp.on("pageerror", e => failures.push(`pageerror (${lang}): ` + e.message));
+    await lp.goto(`http://localhost:${port}/atlas/?lang=${lang}&smoke=1#e=redsea-2023`, { waitUntil: "load", timeout: 60000 });
+    await lp.waitForFunction(() => window.AtlasApp && window.AtlasApp.result(), { timeout: 60000 });
+    const got = await lp.evaluate(() => ({ title: document.title, cost: document.getElementById("kpi-cost").innerText }));
+    console.log(`${lang}: ${got.title} · ${got.cost.replace(/\s+/g, " ").slice(0, 60)}`);
+    if (got.title !== title) failures.push(`${lang}: title "${got.title}"`);
+    if (!money.test(got.cost)) failures.push(`${lang}: cost not in local format: ${got.cost}`);
+    await lp.goto(`http://localhost:${port}/atlas/validation.html?lang=${lang}`, { waitUntil: "load", timeout: 60000 });
+    await lp.waitForFunction(() => window.AtlasValidationPage, { timeout: 60000 });
+    await lp.close();
   }
 } finally {
   await browser.close();

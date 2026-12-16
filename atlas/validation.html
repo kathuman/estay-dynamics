@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="../assets/web/favicon.ico" sizes="any">
+<link rel="icon" href="../assets/web/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Validation — Global Disruption Atlas</title>
+<meta name="description" content="How well the Global Disruption Atlas predicts real disruptions: blind backtests of four past events with published errors, and twelve checks against history.">
+<link rel="stylesheet" href="style.css">
+<script>
+  (function () { var t = null; try { t = localStorage.getItem("atlas-theme"); } catch (e) {}
+    if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t); })();
+</script>
+</head>
+<body class="val-page">
+  <header id="topbar">
+    <div id="brand">
+      <a class="brand-home" href="../index.html" title="Estay Dynamics"><img class="brand-mark" src="../assets/icon/svg/estay-icon-small.svg" alt="Estay Dynamics" width="34" height="34"></a>
+      <div>
+        <h1>Global Disruption Atlas <span class="ver" id="app-version">v6.0.0</span></h1>
+        <p class="subtitle">Validation: how well does it predict real disruptions?</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <select id="lang-pick" class="lang-pick" aria-label="Language"></select>
+      <button type="button" id="theme-toggle" class="theme-btn" aria-label="Switch light or dark theme" title="Switch light / dark theme">◐</button>
+      <a href="index.html" class="btn-primary" id="open-atlas">Open the Atlas</a>
+      <a href="about.html" class="btn-link top-btn">About</a>
+    </div>
+  </header>
+
+  <section id="belowfold">
+    <div class="bf-panel">
+      <div class="bf-head"><h2>Blind backtests</h2><span class="mut" id="bt-sum"></span></div>
+      <p class="narrative">A model that only matches history after it has been tuned to history proves little. So for four past disruptions the Atlas was given only what anyone could know on the first day &mdash; the headline, and how much traffic was normal before &mdash; and asked three questions: how much traffic will be lost, how many days of delay, and when will things be back to normal? Its answers are scored against what IMF PortWatch recorded afterwards. Every miss is shown.</p>
+      <div class="tiles" id="bt-tiles"></div>
+      <div class="bf-table-wrap"><table id="bt-table"><thead><tr><th>Event</th><th>What the Atlas assumed on day one</th><th class="num">Traffic lost</th><th class="num">Delay, days</th><th>Back to normal</th></tr></thead><tbody></tbody></table></div>
+      <p class="mut small">Each cell: blind prediction · what happened, then ✓ within tolerance or ✕ outside it. Below each, in grey, the same model run with the duration that actually happened (&ldquo;with hindsight&rdquo;).</p>
+    </div>
+
+    <div class="bf-panel">
+      <div class="bf-head"><h2>Traffic, week by week</h2></div>
+      <p class="narrative">Container traffic through the chokepoint or ports as a share of its normal level (the 26 weeks before the start), for the observed record, the blind prediction and the hindsight run.</p>
+      <div class="grid2" id="bt-charts"></div>
+    </div>
+
+    <div class="bf-panel">
+      <div class="bf-head"><h2>What the misses say</h2></div>
+      <ul class="driver-list" id="bt-lessons"></ul>
+    </div>
+
+    <div class="bf-panel">
+      <div class="bf-head"><h2>How the test works</h2></div>
+      <div class="method">
+        <p><b>Only day-one information.</b> The headline of each event's first day is read by the same phrase rules as &ldquo;Describe a disruption&rdquo; in the Atlas: they set the event type, what it hits, how hard, and how long it lasts by default for that type (a conflict 90 days, a ship grounding 14, a drought 180, a strike 7). &ldquo;Normal&rdquo; traffic is the average of the 26 PortWatch weeks before the start. Nothing that happened later is used.</p>
+        <p><b>The model.</b> The Atlas's time-phased simulation runs the event on its sample network: ships divert or queue, canals and ports clear backlogs at their surge capacity, planners react a week late. From the flow through the affected chokepoint or ports it predicts the traffic lost over the first 4 weeks (short events) or 13 weeks (long ones), and the day its flow is back within &plusmn;10% of normal for four weeks.</p>
+        <p><b>What happened.</b> Traffic lost is read from PortWatch over the same weeks. Recovery is the first week from which the two-week average stays within &plusmn;10% of normal for eight weeks, after it first fell below 90%. Delays come from public sources, linked in the table: extra sailing days round the Cape, days for the Suez queue to clear, waiting times at Panama, days to clear the port-strike backlog.</p>
+        <p><b>Tolerances.</b> Traffic lost within &plusmn;15 percentage points; delay within 20% of the cited range; recovery within &plusmn;14 days (PortWatch is weekly, so about a week of that is measurement).</p>
+        <p><b>Limits.</b> The phrase rules and two surge capacities were set after these events, and the ports' and canal's surge capacities were calibrated on two of them, so this is a pseudo-out-of-sample test, not a true forecast record. Four events are few. PortWatch counts ships, not containers. The sample network's flow through a chokepoint stands in for all traffic through it. The test reruns from the data every time the snapshot refreshes, so the Red Sea row will change when traffic there returns.</p>
+      </div>
+    </div>
+
+    <div class="bf-panel" id="validation-panel">
+      <div class="bf-head"><h2>Checked against history</h2><span class="mut" id="validation-summary"></span></div>
+      <p class="narrative">Twelve checks of the model's assumptions against the PortWatch record and cited figures, recomputed with every data refresh. These are calibration checks, not blind tests.</p>
+      <div class="bf-table-wrap"><table id="validation-table"><thead><tr><th>Event</th><th>What the model assumes</th><th>Model</th><th>Observed</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <footer id="site-footer">
+    <span>Global Disruption Atlas <b>v6.0.0</b> &middot; <a href="index.html">Atlas</a> &middot; <a href="about.html">About</a> &middot; <a href="../index.html">Estay Dynamics</a></span>
+    <span id="val-data"></span>
+  </footer>
+
+  <script src="i18n/strings.js"></script>
+  <script src="i18n.js"></script>
+  <script src="data.js"></script>
+  <script src="data/signals.js"></script>
+  <script src="engine/seagraph.js"></script>
+  <script src="engine/flow.js"></script>
+  <script src="engine/model.js"></script>
+  <script src="engine/dynamics.js"></script>
+  <script src="engine/likelihood.js"></script>
+  <script src="engine/shipments.js"></script>
+  <script src="engine/describe.js"></script>
+  <script src="engine/validation.js"></script>
+  <script src="engine/backtest.js"></script>
+  <script src="validation-page.js"></script>
+</body>
+</html>
